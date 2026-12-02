@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費税・税込税抜かんたん計算 | 10%・8%・非課税の混在合計</title>
+<meta name="description" content="消費税の税込・税抜を計算します。10%・8%・非課税を混ぜた複数行の明細合計、税率別の内訳、端数処理（切り捨て・四捨五入・切り上げ）の切り替えに対応しています。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.5em;align-items:end;margin-top:.7em;padding:.7em;border:1px solid #ddd;border-radius:8px}
+.row label{margin:0;font-weight:400;font-size:.85rem}
+.row button{padding:.5em .7em;background:#fff;border:1px solid #888;border-radius:6px;cursor:pointer}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+button.add{padding:.6em 1em;background:#fff;border:1px solid #1a7f4b;color:#1a7f4b;border-radius:8px;cursor:pointer;margin-top:.8em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+@media(max-width:560px){.row{grid-template-columns:1fr 1fr}.row button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<h1>消費税・税込税抜かんたん計算</h1>
+<p>税抜金額から税込へ、税込金額から税抜へ。10%・8%・非課税を混ぜた明細を複数行まとめて計算し、税率別の内訳まで出します。レシートの検算や、請求書の税率別合計の確認に使えます。</p>
+
+<label for="dir">計算の方向</label>
+<select id="dir">
+  <option value="ex2in">税抜 → 税込（税額を足す）</option>
+  <option value="in2ex">税込 → 税抜（税額を引く）</option>
+</select>
+<label for="round">端数処理（税額の1円未満）</label>
+<select id="round">
+  <option value="floor">切り捨て</option>
+  <option value="round" selected>四捨五入</option>
+  <option value="ceil">切り上げ</option>
+</select>
+
+<div id="rows"></div>
+<button class="add" type="button" onclick="addRow()">＋ 行を追加する</button>
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+  <p>金額と税率を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+  <li>税抜 → 税込：税額 ＝ 税抜金額 × 税率（端数処理を適用）／ 税込金額 ＝ 税抜金額 ＋ 税額</li>
+  <li>税込 → 税抜：税額 ＝ 税込金額 − 税込金額 ÷（1 ＋ 税率）（端数処理を適用）／ 税抜金額 ＝ 税込金額 − 税額</li>
+  <li>複数行の場合は、税額の端数処理を「行ごと」に行い、その合計を表示します。事業者の端数処理は請求書単位でまとめて行う場合もあり、処理単位によって1円ずれることがあります。</li>
+</ul>
+
+<h2>軽減税率の対象について</h2>
+<p>8%が適用されるのは、ざっくり言えば「食品表示法でいう食品の譲渡」と「新聞の定期購読」です。外食・ケータリング、酒類、医薬品などは10%です。境目が迷うもの（例：テイクアウトと店内飲食、食品と食品以外が一体になったもの）は、ここでは判定しません。迷ったら国税庁の情報を確認するか、税理士に相談してください。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+  <li>このツールは計算の目安です。税務上の判断（軽減税率の適用可否、端数処理の単位、インボイスの記載方法など）は、税理士または税務署にご確認ください。</li>
+  <li>インボイス制度では税率ごとの合計（税抜金額と消費税額の合計）を記載します。上の「税率別の内訳」がその確認に使えます。</li>
+  <li>非課税の行は税額0円として合計に含めます。</li>
+</ul>
+
+<p>関連する計算：<a href="./genka-ritsu.html">原価率・粗利・売価逆算ツール</a> ／ <a href="./amimono-gauge.html">編み物ゲージ計算</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。税務の判断は専門家にご相談ください。</footer>
+
+<script>
+let rowCount = 0;
+function addRow(amount, rate){
+  rowCount++;
+  const div = document.createElement('div');
+  div.className = 'row';
+  div.innerHTML =
+    '<div><label>金額（円）</label><input type="number" min="0" step="1" class="amt" value="' + (amount !== undefined ? amount : '') + '" inputmode="decimal"></div>' +
+    '<div><label>税率</label><select class="rate"><option value="0.1"' + (rate === 0.1 ? ' selected' : '') + '>10%</option><option value="0.08"' + (rate === 0.08 ? ' selected' : '') + '>8%（軽減）</option><option value="0"' + (rate === 0 ? ' selected' : '') + '>非課税</option></select></div>' +
+    '<div><label>メモ（任意）</label><input type="text" class="memo" placeholder="例：食料品"></div>' +
+    '<button type="button" onclick="this.parentElement.remove()">削除</button>';
+  document.getElementById('rows').appendChild(div);
+}
+addRow(1000, 0.1);
+addRow(500, 0.08);
+function roundTax(x, method){
+  if (method === 'floor') return Math.floor(x);
+  if (method === 'ceil') return Math.ceil(x);
+  return Math.round(x);
+}
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const dir = document.getElementById('dir').value;
+  const method = document.getElementById('round').value;
+  const amts = document.querySelectorAll('.amt');
+  const rates = document.querySelectorAll('.rate');
+  const memos = document.querySelectorAll('.memo');
+  const el = document.getElementById('result');
+  let rows = [], totalEx = 0, totalTax = 0, totalIn = 0;
+  const byRate = {};
+  for (let i = 0; i < amts.length; i++){
+    const amount = parseFloat(amts[i].value);
+    const rate = parseFloat(rates[i].value);
+    if (!(amount >= 0)) continue;
+    let ex, tax, inc;
+    if (dir === 'ex2in'){
+      ex = amount;
+      tax = roundTax(ex * rate, method);
+      inc = ex + tax;
+    } else {
+      inc = amount;
+      tax = roundTax(inc - inc / (1 + rate), method);
+      ex = inc - tax;
+    }
+    rows.push({ex, tax, inc, rate, memo: memos[i].value});
+    totalEx += ex; totalTax += tax; totalIn += inc;
+    const key = Math.round(rate * 100) + '%';
+    byRate[key] = byRate[key] || {ex: 0, tax: 0};
+    byRate[key].ex += ex; byRate[key].tax += tax;
+  }
+  if (!rows.length){ el.innerHTML = '<p>金額を1行以上入力してください。</p>'; return; }
+  let html = '<p>合計（税抜） <span class="big">' + fmt(totalEx) + '円</span> ／ 消費税 ' + fmt(totalTax) + '円 ／ 合計（税込） <span class="big">' + fmt(totalIn) + '円</span></p>';
+  html += '<table><tr><th>行</th><th>税抜</th><th>消費税</th><th>税込</th></tr>';
+  rows.forEach((r, i) => {
+    html += '<tr><td>' + (i + 1) + (r.memo ? '（' + r.memo.replace(/</g, '&lt;') + '）' : '') + '・' + Math.round(r.rate * 100) + '%</td><td>' + fmt(r.ex) + '円</td><td>' + fmt(r.tax) + '円</td><td>' + fmt(r.inc) + '円</td></tr>';
+  });
+  html += '</table><p style="margin-top:.8em"><strong>税率別の内訳</strong></p><table><tr><th>税率</th><th>税抜合計</th><th>消費税合計</th></tr>';
+  Object.keys(byRate).sort().forEach(k => {
+    html += '<tr><td>' + k + '</td><td>' + fmt(byRate[k].ex) + '円</td><td>' + fmt(byRate[k].tax) + '円</td></tr>';
+  });
+  html += '</table><p class="note">端数処理は行ごと・' + (method === 'floor' ? '切り捨て' : method === 'ceil' ? '切り上げ' : '四捨五入') + 'で計算しています。請求書単位でまとめて端数処理する場合は1円ずれることがあります。</p>';
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>

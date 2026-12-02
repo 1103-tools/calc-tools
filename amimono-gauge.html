@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>編み物ゲージ計算 | 作り目・段数の計算と編み図の換算</title>
+<meta name="description" content="編み物のゲージ（10cmあたりの目数・段数）から、作りたい幅・丈に必要な作り目と段数を計算します。編み図のゲージと自分のゲージが違うときの目数換算にも対応しています。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1em}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>編み物ゲージ計算</h1>
+<p>ゲージ（10cmあたりの目数・段数）から、作りたい幅・丈に必要な作り目と段数を計算します。編み図のゲージと自分のゲージが違うときは、編み図の目数を自分のゲージに換算することもできます。</p>
+
+<h2>自分のゲージ</h2>
+<div class="grid">
+  <div><label for="st">ゲージ：10cmあたりの目数</label><input id="st" type="number" min="0" step="0.5" value="20" inputmode="decimal"></div>
+  <div><label for="row">ゲージ：10cmあたりの段数</label><input id="row" type="number" min="0" step="0.5" value="28" inputmode="decimal"></div>
+</div>
+<h2>作りたいサイズ</h2>
+<div class="grid">
+  <div><label for="w">幅（cm）</label><input id="w" type="number" min="0" step="0.5" value="40" inputmode="decimal"></div>
+  <div><label for="h">丈・長さ（cm）</label><input id="h" type="number" min="0" step="0.5" value="60" inputmode="decimal"></div>
+</div>
+
+<h2>編み図の換算（任意）</h2>
+<p class="note">編み図に書かれた目数を、自分のゲージに合わせたいときだけ使います。空欄のままでも作り目の計算はできます。</p>
+<div class="grid">
+  <div><label for="pst">編み図のゲージ：10cmあたりの目数</label><input id="pst" type="number" min="0" step="0.5" placeholder="例：22" inputmode="decimal"></div>
+  <div><label for="psts">編み図の作り目（目）</label><input id="psts" type="number" min="0" step="1" placeholder="例：88" inputmode="numeric"></div>
+</div>
+<div class="grid">
+  <div><label for="prow">編み図のゲージ：10cmあたりの段数</label><input id="prow" type="number" min="0" step="0.5" placeholder="例：30" inputmode="decimal"></div>
+  <div><label for="prows">編み図の段数（段）</label><input id="prows" type="number" min="0" step="1" placeholder="例：120" inputmode="numeric"></div>
+</div>
+
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+  <p>「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+  <li>必要な作り目 ＝ 作りたい幅（cm）÷ 10 × ゲージの目数</li>
+  <li>必要な段数 ＝ 作りたい丈（cm）÷ 10 × ゲージの段数</li>
+  <li>編み図の換算：自分のゲージで編む目数 ＝ 編み図の目数 ×（自分のゲージ ÷ 編み図のゲージ）</li>
+</ul>
+<p class="note">計算結果は小数になることがあります。実際には目数・段数は整数にする必要があるため、切り上げた数値を表示しています。模様編みで「1模様＝○目」の繰り返しがある場合は、模様の倍数に合わせて調整してください（例：1模様8目なら、計算結果を8の倍数に寄せる）。</p>
+
+<h2>ゲージの測り方</h2>
+<ol>
+  <li>使う毛糸と針で、15cm角以上の試し編み（スワッチ）を編みます。10cmちょうどだと端のゆがみの影響が出やすいため、少し大きめに編むのがコツです。</li>
+  <li>編み地を平らに置き、水通し・ブロッキングをする場合は、仕上がりと同じ状態にしてから測ります（水通しでサイズが変わる毛糸があります）。</li>
+  <li>中央の10cmの範囲で、目数と段数を数えます。端の目は数えず、中央部分で測るのがポイントです。</li>
+  <li>編み手のきつさ・ゆるさは人によって違うので、編み図のゲージと自分のゲージが違っても失敗ではありません。上の換算で目数を調整してください。</li>
+</ol>
+
+<h2>うまくいかないとき</h2>
+<ul>
+  <li>仕上がりが編み図より小さい／きつい：自分のゲージが編み図より細かい（目数が多い）可能性があります。針を1号太くするか、目数を増やして調整します。</li>
+  <li>仕上がりが大きい／ゆるい：逆に針を1号細くするか、目数を減らします。針を変えたらゲージを測り直してください。</li>
+  <li>模様の途中で目数が合わない：模様の1リピートの目数で割り切れるよう、作り目を調整します。端の目（両端の伏せ目など）が必要な模様もあるので、編み図の注記を確認してください。</li>
+</ul>
+
+<p>関連する計算：<a href="./genka-ritsu.html">原価率・粗利・売価逆算ツール</a> ／ <a href="./shohizei.html">消費税・税込税抜かんたん計算（複数税率の混在対応）</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。毛糸・針・編み方によって仕上がりは変わります。</footer>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const st = parseFloat(document.getElementById('st').value);
+  const row = parseFloat(document.getElementById('row').value);
+  const w = parseFloat(document.getElementById('w').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const el = document.getElementById('result');
+  if (!(st > 0 && row > 0 && w > 0 && h > 0)){
+    el.innerHTML = '<p>ゲージの目数・段数と、作りたい幅・丈（すべて0より大きい数）を入力してください。</p>'; return;
+  }
+  const needSt = w / 10 * st;
+  const needRow = h / 10 * row;
+  let html = '<p>作り目：<span class="big">' + fmt(Math.ceil(needSt)) + '目</span>（計算値 ' + needSt.toFixed(1) + '目）</p>' +
+    '<p>段数：<span class="big">' + fmt(Math.ceil(needRow)) + '段</span>（計算値 ' + needRow.toFixed(1) + '段）</p>' +
+    '<p class="note">目数・段数は切り上げて表示しています。模様編みの場合は1模様の目数・段数の倍数に調整してください。</p>';
+  const pst = parseFloat(document.getElementById('pst').value);
+  const psts = parseFloat(document.getElementById('psts').value);
+  const prow = parseFloat(document.getElementById('prow').value);
+  const prows = parseFloat(document.getElementById('prows').value);
+  if (pst > 0 && psts > 0){
+    const conv = psts * (st / pst);
+    html += '<p>編み図の換算（目数）：編み図の ' + fmt(psts) + '目 → 自分のゲージでは <strong>' + fmt(Math.round(conv)) + '目</strong>（計算値 ' + conv.toFixed(1) + '目）</p>';
+  }
+  if (prow > 0 && prows > 0){
+    const convR = prows * (row / prow);
+    html += '<p>編み図の換算（段数）：編み図の ' + fmt(prows) + '段 → 自分のゲージでは <strong>' + fmt(Math.round(convR)) + '段</strong>（計算値 ' + convR.toFixed(1) + '段）</p>';
+  }
+  if ((pst > 0 && psts > 0) || (prow > 0 && prows > 0)){
+    html += '<p class="note">換算は目数・段数を四捨五入しています。模様の繰り返しがある場合は、換算後の数値を模様の倍数に寄せてください。</p>';
+  }
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
