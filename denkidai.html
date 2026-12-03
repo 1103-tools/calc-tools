@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電気代計算 | 家電の消費電力から月・年額を計算</title>
+<meta name="description" content="家電の消費電力と使用時間から電気代を計算します。エアコン・テレビ・冷蔵庫などのプリセット付き。電気料金単価も変更できます。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>電気代計算</h1>
+<p>家電の消費電力と使う時間から、1か月の電気代を計算します。家電を選ぶと消費電力の目安が入ります。</p>
+
+<label for="preset">家電を選ぶ（消費電力の目安が入ります）</label>
+<select id="preset">
+<option value="600">エアコン（600W）</option>
+<option value="150">テレビ（150W）</option>
+<option value="100">冷蔵庫（平均100W）</option>
+<option value="300">洗濯機（300W）</option>
+<option value="1300">電子レンジ（1,300W）</option>
+<option value="1200">ドライヤー（1,200W）</option>
+<option value="1250">電気ケトル（1,250W）</option>
+<option value="60">ノートパソコン（60W）</option>
+<option value="150">デスクトップパソコン（150W）</option>
+<option value="20">LED照明（20W）</option>
+<option value="50">空気清浄機（50W）</option>
+<option value="40">扇風機（40W）</option>
+<option value="">自分で入力する</option>
+</select>
+<label for="watts">消費電力（W）</label>
+<input id="watts" type="number" min="0" value="600">
+<label for="hours">1日の使用時間（時間）</label>
+<input id="hours" type="number" min="0" step="0.5" value="8">
+<label for="days">月の使用日数（日）</label>
+<input id="days" type="number" min="0" value="30">
+<label for="unit">電気料金単価（円／kWh）</label>
+<input id="unit" type="number" min="0" step="0.1" value="31">
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>1か月の使用電力量（kWh）＝ 消費電力（W）÷ 1,000 × 1日の使用時間 × 月の使用日数</li>
+<li>1か月の電気代 ＝ 使用電力量 × 電気料金単価 ／ 年額 ＝ 月額 × 12</li>
+</ul>
+
+<h2>消費電力の目安について</h2>
+<p>プリセットの数値は一般的な目安です。同じ家電でも機種や使い方で大きく変わります。冷蔵庫は24時間動いていますが、コンプレッサーが止まる時間もあるため、定格ではなく平均的な消費電力（100W前後）を目安にしています。エアコンも設定温度や外気温で消費電力が変わります。正確な値は本体のラベルや説明書の定格消費電力をご確認ください。</p>
+
+<h2>電気料金単価について</h2>
+<p>初期値の31円／kWhは、公益社団法人全国家庭電気製品公正取引協議会が示す目安単価です。実際の単価は契約プランや燃料費調整額、再エネ賦課金で変わります。検針票や電力会社のマイページで確認した単価を入れると、より実態に近い金額になります。基本料金はこの計算に含まれていません。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>このツールは1台の家電の電気代の目安です。家全体の電気代ではありません。</li>
+<li>待機電力は含まれていません。待機電力が気になる家電は、別途「待機時の消費電力×24時間」で概算してください。</li>
+</ul>
+
+<p>関連する計算：<a href="./jikyu.html">時給→月収・年収換算</a> ／ <a href="./waribiki.html">パーセント・割引計算</a> ／ <a href="./fukuri.html">複利・積立シミュレーション</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。正確な電気料金は電力会社の検針票・請求書をご確認ください。</footer>
+
+<script>
+document.getElementById('preset').addEventListener('change', function(){
+  if (this.value !== '') document.getElementById('watts').value = this.value;
+});
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const el = document.getElementById('result');
+  const watts = parseFloat(document.getElementById('watts').value);
+  const hours = parseFloat(document.getElementById('hours').value);
+  const days = parseFloat(document.getElementById('days').value);
+  const unit = parseFloat(document.getElementById('unit').value);
+  if (!(watts >= 0 && hours >= 0 && days >= 0 && unit >= 0)){ el.innerHTML = '<p>すべての項目に0以上の数字を入力してください。</p>'; return; }
+  const kwh = watts / 1000 * hours * days;
+  const monthly = kwh * unit;
+  const daily = days > 0 ? monthly / days : 0;
+  el.innerHTML =
+    '<p>1か月の電気代 <span class="big">' + fmt(monthly) + '円</span></p>' +
+    '<p>使用電力量：<strong>' + kwh.toFixed(1) + 'kWh／月</strong> ／ 1日あたり約 ' + fmt(daily) + '円 ／ 年額にすると約 ' + fmt(monthly * 12) + '円</p>' +
+    '<p class="note">※ 単価 ' + unit + '円／kWh、基本料金を含まない目安です。</p>';
+}
+</script>
+</body>
+</html>

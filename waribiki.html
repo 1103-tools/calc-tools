@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パーセント・割引計算 | 割引後価格・割引率・定価逆算</title>
+<meta name="description" content="割引後の価格、割引率、割引前の定価、増減率を計算します。セール価格の確認や値引き交渉の前の検算に使えます。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.modes{margin:1em 0}
+.modes button{padding:.55em 1em;margin-right:.4em;margin-bottom:.4em;background:#fff;border:1px solid #888;border-radius:6px;cursor:pointer;font-size:.95rem}
+.modes button.on{background:#1a7f4b;color:#fff;border-color:#1a7f4b}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>パーセント・割引計算</h1>
+<p>セールの割引後価格、割引率、割引前の定価、値上がり・値下がりの増減率を計算します。</p>
+
+<div class="modes" id="modes">
+<button type="button" data-mode="off" class="on">割引後価格</button>
+<button type="button" data-mode="rate">割引率</button>
+<button type="button" data-mode="orig">定価の逆算</button>
+<button type="button" data-mode="change">増減率</button>
+</div>
+
+<div id="f-off">
+<label for="price1">定価（円）</label>
+<input id="price1" type="number" min="0" value="5000">
+<label for="offrate">割引率（%）</label>
+<input id="offrate" type="number" min="0" max="100" value="20">
+</div>
+
+<div id="f-rate" style="display:none">
+<label for="price2">定価（円）</label>
+<input id="price2" type="number" min="0" value="5000">
+<label for="sale2">割引後の価格（円）</label>
+<input id="sale2" type="number" min="0" value="4000">
+</div>
+
+<div id="f-orig" style="display:none">
+<label for="sale3">割引後の価格（円）</label>
+<input id="sale3" type="number" min="0" value="4000">
+<label for="offrate3">割引率（%）</label>
+<input id="offrate3" type="number" min="0" max="100" value="20">
+</div>
+
+<div id="f-change" style="display:none">
+<label for="before">変更前の金額（円）</label>
+<input id="before" type="number" min="0" value="8000">
+<label for="after">変更後の金額（円）</label>
+<input id="after" type="number" min="0" value="10000">
+</div>
+
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>割引後価格 ＝ 定価 ×（1 − 割引率 ÷ 100）／ 割引額 ＝ 定価 − 割引後価格</li>
+<li>割引率 ＝（1 − 割引後価格 ÷ 定価）× 100</li>
+<li>定価 ＝ 割引後価格 ÷（1 − 割引率 ÷ 100）</li>
+<li>増減率 ＝（変更後 − 変更前）÷ 変更前 × 100（プラスなら値上がり、マイナスなら値下がり）</li>
+</ul>
+
+<h2>「割引」と「増減」の違い</h2>
+<p>割引の計算は定価を100%としたときの割合です。増減率は「変更前」を基準にします。たとえば8,000円が10,000円になった場合、増減率は＋25%です。逆に10,000円が8,000円になった場合は−20%で、同じ2,000円の差でも率が変わることに注意してください。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>消費税込み・税抜きのどちらで計算しているかを確認してください。セール表示が税込か税抜かで結果が変わります。</li>
+<li>「20%オフのさらに10%オフ」のように割引が重なる場合、単純に30%オフにはなりません。1回目の割引後価格に2回目の割引をかけるため、合計は28%オフになります。</li>
+</ul>
+
+<p>関連する計算：<a href="./genka-ritsu.html">原価率・粗利・売価逆算ツール</a> ／ <a href="./shohizei.html">消費税・税込税抜かんたん計算</a> ／ <a href="./furima.html">フリマ手数料・利益計算</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。価格の判断は店舗の表示・規約をご確認ください。</footer>
+
+<script>
+let mode = 'off';
+const btns = Array.from(document.querySelectorAll('#modes button'));
+const fields = { off: 'f-off', rate: 'f-rate', orig: 'f-orig', change: 'f-change' };
+function setMode(m){
+  mode = m;
+  btns.forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  Object.keys(fields).forEach(k => {
+    document.getElementById(fields[k]).style.display = (k === m) ? '' : 'none';
+  });
+}
+btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const el = document.getElementById('result');
+  if (mode === 'off'){
+    const price = parseFloat(document.getElementById('price1').value);
+    const rate = parseFloat(document.getElementById('offrate').value);
+    if (!(price >= 0 && rate >= 0 && rate <= 100)){ el.innerHTML = '<p>定価と、0〜100%の割引率を入力してください。</p>'; return; }
+    const sale = price * (1 - rate / 100);
+    el.innerHTML =
+      '<p>割引後価格 <span class="big">' + fmt(sale) + '円</span></p>' +
+      '<p>割引額：<strong>' + fmt(price - sale) + '円</strong>お得になります。</p>';
+  } else if (mode === 'rate'){
+    const price = parseFloat(document.getElementById('price2').value);
+    const sale = parseFloat(document.getElementById('sale2').value);
+    if (!(price > 0 && sale >= 0)){ el.innerHTML = '<p>定価（0より大きい）と割引後の価格を入力してください。</p>'; return; }
+    const rate = (1 - sale / price) * 100;
+    el.innerHTML =
+      '<p>割引率 <span class="big">' + rate.toFixed(1) + '%</span></p>' +
+      '<p>割引額：<strong>' + fmt(price - sale) + '円</strong></p>';
+  } else if (mode === 'orig'){
+    const sale = parseFloat(document.getElementById('sale3').value);
+    const rate = parseFloat(document.getElementById('offrate3').value);
+    if (!(sale >= 0 && rate >= 0 && rate < 100)){ el.innerHTML = '<p>割引後の価格と、0%以上100%未満の割引率を入力してください。</p>'; return; }
+    const price = sale / (1 - rate / 100);
+    el.innerHTML =
+      '<p>割引前の定価 <span class="big">' + fmt(price) + '円</span></p>' +
+      '<p>割引額：<strong>' + fmt(price - sale) + '円</strong></p>';
+  } else {
+    const before = parseFloat(document.getElementById('before').value);
+    const after = parseFloat(document.getElementById('after').value);
+    if (!(before > 0 && after >= 0)){ el.innerHTML = '<p>変更前（0より大きい）と変更後の金額を入力してください。</p>'; return; }
+    const change = (after - before) / before * 100;
+    const word = change >= 0 ? '値上がり' : '値下がり';
+    el.innerHTML =
+      '<p>増減率 <span class="big">' + (change >= 0 ? '+' : '') + change.toFixed(1) + '%</span>（' + word + '）</p>' +
+      '<p>差額：<strong>' + fmt(after - before) + '円</strong></p>';
+  }
+}
+</script>
+</body>
+</html>

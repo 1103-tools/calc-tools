@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>複利・積立シミュレーション | 積立投資の将来額を計算</title>
+<meta name="description" content="毎月の積立と複利で、将来いくらになるかを計算します。元本・毎月の積立額・年利・期間から将来額と利息を試算し、単利との比較も表示します。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>複利・積立シミュレーション</h1>
+<p>毎月の積立と複利で、将来いくらになるかを計算します。元本だけの場合、積立だけの場合のどちらでも使えます。</p>
+
+<label for="principal">最初に預ける元本（円）</label>
+<input id="principal" type="number" min="0" value="0">
+<label for="monthly">毎月の積立額（円）</label>
+<input id="monthly" type="number" min="0" value="10000">
+<label for="rate">年利（%）</label>
+<input id="rate" type="number" min="0" step="0.1" value="3">
+<label for="years">期間（年）</label>
+<input id="years" type="number" min="0" step="1" value="10">
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>月利 ＝ 年利 ÷ 12 ／ 月数 ＝ 期間（年）× 12</li>
+<li>元本の将来額 ＝ 元本 ×（1 ＋ 月利）^ 月数</li>
+<li>積立の将来額 ＝ 毎月の積立額 ×（（1 ＋ 月利）^ 月数 − 1）÷ 月利（月末に積み立てる場合）</li>
+<li>将来額 ＝ 元本の将来額 ＋ 積立の将来額 ／ 利息 ＝ 将来額 −（元本 ＋ 積立額の合計）</li>
+</ul>
+
+<h2>複利と単利の違い</h2>
+<p>複利は利息にも利息がつくため、期間が長いほど単利との差が広がります。たとえば年利3%で毎月1万円を10年積み立てると、積立総額120万円に対して複利の将来額は約139万7千円、単利（積立分に利息がつかない計算）なら120万円のままです。実際の投資では価格が変動するため、年利が一定で増え続けるわけではありません。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>年利は一定として計算しています。実際の預金金利・投資利回りは変動します。</li>
+<li>税金・手数料は含まれていません。投資の利益には税金がかかる場合があります。</li>
+<li>このツールは将来の金額を保証するものではなく、あくまで試算です。投資の判断はご自身の責任で、必要に応じて専門家にご相談ください。</li>
+</ul>
+
+<p>関連する計算：<a href="./jikyu.html">時給→月収・年収換算</a> ／ <a href="./waribiki.html">パーセント・割引計算</a> ／ <a href="./furima.html">フリマ手数料・利益計算</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。投資・税務の判断は専門家にご相談ください。</footer>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const el = document.getElementById('result');
+  const principal = parseFloat(document.getElementById('principal').value);
+  const monthly = parseFloat(document.getElementById('monthly').value);
+  const rate = parseFloat(document.getElementById('rate').value);
+  const years = parseFloat(document.getElementById('years').value);
+  if (!(principal >= 0 && monthly >= 0 && rate >= 0 && years > 0)){ el.innerHTML = '<p>すべての項目に0以上の数字を、期間には0より大きい数字を入力してください。</p>'; return; }
+  const r = rate / 100 / 12;
+  const n = Math.round(years * 12);
+  const growth = Math.pow(1 + r, n);
+  const fvPrincipal = principal * growth;
+  const fvSaves = r > 0 ? monthly * (growth - 1) / r : monthly * n;
+  const fv = fvPrincipal + fvSaves;
+  const paid = principal + monthly * n;
+  const interest = fv - paid;
+  const simplePrincipal = principal * (1 + rate / 100 * years);
+  const simpleTotal = simplePrincipal + monthly * n;
+  el.innerHTML =
+    '<p>将来額（複利） <span class="big">' + fmt(fv) + '円</span></p>' +
+    '<p>払込総額：<strong>' + fmt(paid) + '円</strong> ／ 利息分：<strong>' + fmt(interest) + '円</strong></p>' +
+    '<p>内訳：元本分 ' + fmt(fvPrincipal) + '円 ／ 積立分 ' + fmt(fvSaves) + '円</p>' +
+    '<p>単利で計算した場合の将来額：' + fmt(simpleTotal) + '円（複利との差 ' + fmt(fv - simpleTotal) + '円）</p>' +
+    '<p class="note">※ 年利' + rate + '%一定、月末積立、税金・手数料を含まない試算です。</p>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>フリマ手数料・利益計算 | メルカリ・ラクマ・Yahoo!フリマ対応</title>
+<meta name="description" content="フリマアプリの販売手数料と送料から利益を計算します。メルカリ・楽天ラクマ・Yahoo!フリマ・PayPayフリマに対応。目標利益からの売価逆算もできます。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.modes{margin:1em 0}
+.modes button{padding:.55em 1em;margin-right:.4em;margin-bottom:.4em;background:#fff;border:1px solid #888;border-radius:6px;cursor:pointer;font-size:.95rem}
+.modes button.on{background:#1a7f4b;color:#fff;border-color:#1a7f4b}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>フリマ手数料・利益計算</h1>
+<p>フリマアプリの販売手数料と送料から、手元に残る利益を計算します。目標の利益から必要な売価を逆算することもできます。</p>
+
+<div class="modes" id="modes">
+<button type="button" data-mode="profit" class="on">売価 → 利益</button>
+<button type="button" data-mode="price">目標利益 → 売価</button>
+</div>
+
+<label for="platform">フリマアプリ（販売手数料率）</label>
+<select id="platform">
+<option value="10">メルカリ（10%）</option>
+<option value="6.6">楽天ラクマ（6.6%）</option>
+<option value="5">Yahoo!フリマ（5%）</option>
+<option value="5">PayPayフリマ（5%）</option>
+</select>
+<label for="shipping">送料（円・出品者負担の場合）</label>
+<input id="shipping" type="number" min="0" value="800">
+
+<div id="f-profit">
+<label for="price">売価（円）</label>
+<input id="price" type="number" min="0" value="3000">
+</div>
+
+<div id="f-price" style="display:none">
+<label for="target">目標の利益（円）</label>
+<input id="target" type="number" min="0" value="1900">
+</div>
+
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>販売手数料 ＝ 売価 × 手数料率 ／ 利益 ＝ 売価 − 販売手数料 − 送料</li>
+<li>目標利益からの売価 ＝（目標利益 ＋ 送料）÷（1 − 手数料率）</li>
+</ul>
+
+<h2>手数料率について（2026年12月時点の目安）</h2>
+<table>
+<tr><th>アプリ</th><th>手数料率</th><th>備考</th></tr>
+<tr><td>メルカリ</td><td>10%</td><td>売上金からの振込時に振込手数料が別途かかる場合あり</td></tr>
+<tr><td>楽天ラクマ</td><td>6.6%（税込）</td><td>楽天キャッシュでの受け取りが条件の場合あり</td></tr>
+<tr><td>Yahoo!フリマ</td><td>5%</td><td>PayPay残高での受け取りの場合</td></tr>
+<tr><td>PayPayフリマ</td><td>5%</td><td>PayPay残高での受け取りの場合</td></tr>
+</table>
+<p class="note">手数料率は変更されることがあります。出品前に各アプリの最新の手数料をご確認ください。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>送料はサイズ・重さ・配送方法で変わります。らくらくメルカリ便・ゆうゆうメルカリ便などの匿名配送は送料が固定料金の場合があります。</li>
+<li>売上金の振込手数料や、売上金をポイントに交換する際の条件は、この計算に含まれていません。</li>
+<li>仕入れ値がある場合は、利益からさらに仕入れ値を引いてください（このツールは売価・手数料・送料のみの計算です）。</li>
+</ul>
+
+<p>関連する計算：<a href="./genka-ritsu.html">原価率・粗利・売価逆算ツール</a> ／ <a href="./waribiki.html">パーセント・割引計算</a> ／ <a href="./shohizei.html">消費税・税込税抜かんたん計算</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。最新の手数料・送料は各フリマアプリの公式情報をご確認ください。</footer>
+
+<script>
+let mode = 'profit';
+const btns = Array.from(document.querySelectorAll('#modes button'));
+function setMode(m){
+  mode = m;
+  btns.forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.getElementById('f-profit').style.display = (m === 'profit') ? '' : 'none';
+  document.getElementById('f-price').style.display = (m === 'price') ? '' : 'none';
+}
+btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function platformName(){
+  const sel = document.getElementById('platform');
+  return sel.options[sel.selectedIndex].text;
+}
+function calc(){
+  const el = document.getElementById('result');
+  const rate = parseFloat(document.getElementById('platform').value);
+  const shipping = parseFloat(document.getElementById('shipping').value);
+  if (!(rate >= 0 && rate < 100 && shipping >= 0)){ el.innerHTML = '<p>送料に0以上の数字を入力してください。</p>'; return; }
+  if (mode === 'profit'){
+    const price = parseFloat(document.getElementById('price').value);
+    if (!(price >= 0)){ el.innerHTML = '<p>売価に0以上の数字を入力してください。</p>'; return; }
+    const fee = price * rate / 100;
+    const profit = price - fee - shipping;
+    el.innerHTML =
+      '<p>利益 <span class="big">' + fmt(profit) + '円</span></p>' +
+      '<p>' + platformName() + '：販売手数料 ' + fmt(fee) + '円 ／ 送料 ' + fmt(shipping) + '円 ／ 売価 ' + fmt(price) + '円</p>' +
+      (profit < 0 ? '<p class="note">※ 赤字です。売価を上げるか送料の安い配送方法をご検討ください。</p>' : '');
+  } else {
+    const target = parseFloat(document.getElementById('target').value);
+    if (!(target >= 0)){ el.innerHTML = '<p>目標の利益に0以上の数字を入力してください。</p>'; return; }
+    const price = (target + shipping) / (1 - rate / 100);
+    const fee = price * rate / 100;
+    el.innerHTML =
+      '<p>必要な売価 <span class="big">' + fmt(price) + '円</span></p>' +
+      '<p>' + platformName() + '：販売手数料 約' + fmt(fee) + '円 ／ 送料 ' + fmt(shipping) + '円 ／ 利益 ' + fmt(target) + '円</p>' +
+      '<p class="note">※ 売価は100円単位に切り上げるなど、きりの良い金額に調整するのがおすすめです。</p>';
+  }
+}
+</script>
+</body>
+</html>

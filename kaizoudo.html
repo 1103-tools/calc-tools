@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解像度換算 | px・mm・dpiの変換計算</title>
+<meta name="description" content="ピクセル・ミリ・dpiを相互に換算します。印刷用の画像サイズ（A4・はがき・L判）の確認や、mmから必要なピクセル数の逆算に対応しています。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.modes{margin:1em 0}
+.modes button{padding:.55em 1em;margin-right:.4em;margin-bottom:.4em;background:#fff;border:1px solid #888;border-radius:6px;cursor:pointer;font-size:.95rem}
+.modes button.on{background:#1a7f4b;color:#fff;border-color:#1a7f4b}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>解像度換算（px⇔mm⇔dpi）</h1>
+<p>画像のピクセル数と印刷サイズを、dpi（解像度）をもとに換算します。印刷用の画像が足りているかの確認や、mmから必要なピクセル数の逆算に使えます。</p>
+
+<div class="modes" id="modes">
+<button type="button" data-mode="px2mm" class="on">ピクセル → 印刷サイズ（mm）</button>
+<button type="button" data-mode="mm2px">印刷サイズ（mm）→ ピクセル</button>
+</div>
+
+<div id="px-fields">
+<label for="pxw">幅（ピクセル）</label>
+<input id="pxw" type="number" min="0" value="2480">
+<label for="pxh">高さ（ピクセル）</label>
+<input id="pxh" type="number" min="0" value="3508">
+</div>
+
+<div id="mm-fields" style="display:none">
+<label for="mmw">幅（mm）</label>
+<input id="mmw" type="number" min="0" value="210">
+<label for="mmh">高さ（mm）</label>
+<input id="mmh" type="number" min="0" value="297">
+</div>
+
+<label for="dpi">解像度（dpi）</label>
+<input id="dpi" type="number" min="1" value="300">
+
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>インチ ＝ ピクセル ÷ dpi ／ mm ＝ インチ × 25.4</li>
+<li>ピクセル ＝ mm ÷ 25.4 × dpi</li>
+<li>1インチ ＝ 25.4mm です。dpiは「1インチあたりのドット数」なので、同じピクセル数でもdpiが高いほど印刷サイズは小さくなります。</li>
+</ul>
+
+<h2>よく使う印刷サイズ（300dpiのときのピクセル数）</h2>
+<table>
+<tr><th>サイズ</th><th>mm</th><th>300dpiのピクセル</th></tr>
+<tr><td>A4</td><td>210 × 297</td><td>2,480 × 3,508</td></tr>
+<tr><td>A5</td><td>148 × 210</td><td>1,748 × 2,480</td></tr>
+<tr><td>はがき</td><td>100 × 148</td><td>1,181 × 1,748</td></tr>
+<tr><td>L判（写真）</td><td>89 × 127</td><td>1,051 × 1,500</td></tr>
+<tr><td>名刺（91×55mm）</td><td>91 × 55</td><td>1,075 × 650</td></tr>
+</table>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>印刷で一般に「きれい」とされるのは300dpi前後です。150dpiを下回ると、近くで見たときに粗さが目立ちやすくなります。ポスターなど遠くから見るものは150dpi前後でも使われます。</li>
+<li>画面表示（Web・SNS）ではdpiはほぼ意味を持たず、ピクセル数がそのまま表示サイズを決めます。</li>
+<li>印刷所への入稿では、仕上がりサイズより数mm大きい「塗り足し」が必要な場合があります。入稿規定をご確認ください。</li>
+</ul>
+
+<p>関連する計算：<a href="./bitrate.html">ビットレート・容量計算</a> ／ <a href="./amimono-gauge.html">編み物ゲージ計算</a> ／ <a href="./waribiki.html">パーセント・割引計算</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。入稿の条件は印刷所の規定をご確認ください。</footer>
+
+<script>
+let mode = 'px2mm';
+const btns = Array.from(document.querySelectorAll('#modes button'));
+function setMode(m){
+  mode = m;
+  btns.forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.getElementById('px-fields').style.display = (m === 'px2mm') ? '' : 'none';
+  document.getElementById('mm-fields').style.display = (m === 'mm2px') ? '' : 'none';
+}
+btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const el = document.getElementById('result');
+  const dpi = parseFloat(document.getElementById('dpi').value);
+  if (!(dpi > 0)){ el.innerHTML = '<p>解像度（dpi）には1以上の数字を入力してください。</p>'; return; }
+  if (mode === 'px2mm'){
+    const pxw = parseFloat(document.getElementById('pxw').value);
+    const pxh = parseFloat(document.getElementById('pxh').value);
+    if (!(pxw >= 0 && pxh >= 0)){ el.innerHTML = '<p>ピクセル数に0以上の数字を入力してください。</p>'; return; }
+    const mmw = pxw / dpi * 25.4, mmh = pxh / dpi * 25.4;
+    el.innerHTML =
+      '<p>印刷サイズ <span class="big">' + mmw.toFixed(1) + ' × ' + mmh.toFixed(1) + ' mm</span></p>' +
+      '<p>' + (mmw / 10).toFixed(2) + ' × ' + (mmh / 10).toFixed(2) + ' cm ／ ' + (pxw / dpi).toFixed(2) + ' × ' + (pxh / dpi).toFixed(2) + ' インチ（' + dpi + 'dpi）</p>' +
+      '<p class="note">※ A4（210×297mm）なら 300dpiで2,480×3,508ピクセルが目安です。</p>';
+  } else {
+    const mmw = parseFloat(document.getElementById('mmw').value);
+    const mmh = parseFloat(document.getElementById('mmh').value);
+    if (!(mmw >= 0 && mmh >= 0)){ el.innerHTML = '<p>mmに0以上の数字を入力してください。</p>'; return; }
+    const pxw = mmw / 25.4 * dpi, pxh = mmh / 25.4 * dpi;
+    el.innerHTML =
+      '<p>必要なピクセル数 <span class="big">' + fmt(pxw) + ' × ' + fmt(pxh) + ' ピクセル</span></p>' +
+      '<p class="note">※ ' + dpi + 'dpiで ' + mmw + ' × ' + mmh + 'mm に印刷するためのピクセル数です。</p>';
+  }
+}
+</script>
+</body>
+</html>

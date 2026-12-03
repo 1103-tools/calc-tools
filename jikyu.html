@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時給→月収・年収換算 | 残業・深夜割増込み</title>
+<meta name="description" content="時給から月収・年収を計算します。残業手当（割増25%）と深夜手当（割増25%）込み。月収から時給への逆算にも対応しています。">
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;color:#222;max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2.2em;border-bottom:2px solid #e5e5e5;padding-bottom:.3em}
+label{display:block;margin:.9em 0 .3em;font-weight:700}
+input,select{width:100%;padding:.6em .7em;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.modes{margin:1em 0}
+.modes button{padding:.55em 1em;margin-right:.4em;margin-bottom:.4em;background:#fff;border:1px solid #888;border-radius:6px;cursor:pointer;font-size:.95rem}
+.modes button.on{background:#1a7f4b;color:#fff;border-color:#1a7f4b}
+button.calc{width:100%;padding:.8em;font-size:1.05rem;background:#1a7f4b;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1em}
+.result{background:#f2f8f4;border:1px solid #bcdcc8;border-radius:8px;padding:1em 1.2em;margin-top:1.2em}
+.result .big{font-size:1.6rem;font-weight:700}
+.result p{margin:.35em 0}
+.note{font-size:.9rem;color:#555}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid #ddd;padding:.5em;text-align:left}
+th{background:#f5f5f5}
+footer{margin-top:3em;font-size:.85rem;color:#777;border-top:1px solid #ddd;padding-top:1em}
+a{color:#1a7f4b}
+</style>
+</head>
+<body>
+<h1>時給→月収・年収換算</h1>
+<p>時給から月収・年収を計算します。残業手当と深夜手当の割増込みです。月収から時給を逆算することもできます。</p>
+
+<div class="modes" id="modes">
+<button type="button" data-mode="hourly" class="on">時給 → 月収・年収</button>
+<button type="button" data-mode="monthly">月収 → 時給</button>
+</div>
+
+<div id="hourly-fields">
+<label for="wage">時給（円）</label>
+<input id="wage" type="number" min="0" value="1200">
+<label for="hours">1日の労働時間（時間）</label>
+<input id="hours" type="number" min="0" step="0.5" value="8">
+<label for="days">月の労働日数（日）</label>
+<input id="days" type="number" min="0" value="20">
+<label for="ot">残業時間（月・時間）</label>
+<input id="ot" type="number" min="0" step="0.5" value="0">
+<label for="otrate">残業の割増率（%・法定は25%以上）</label>
+<input id="otrate" type="number" min="0" value="25">
+<label for="night">深夜時間（月・22時〜5時の時間）</label>
+<input id="night" type="number" min="0" step="0.5" value="0">
+<label for="nightrate">深夜の割増率（%・法定は25%以上）</label>
+<input id="nightrate" type="number" min="0" value="25">
+</div>
+
+<div id="monthly-fields" style="display:none">
+<label for="monthly">月収（円・手当込みの総支給額）</label>
+<input id="monthly" type="number" min="0" value="208500">
+<label for="hours2">1日の労働時間（時間）</label>
+<input id="hours2" type="number" min="0" step="0.5" value="8">
+<label for="days2">月の労働日数（日）</label>
+<input id="days2" type="number" min="0" value="20">
+</div>
+
+<button class="calc" type="button" onclick="calc()">計算する</button>
+
+<div class="result" id="result" aria-live="polite">
+<p>数字を入れて「計算する」を押すと結果が出ます。</p>
+</div>
+
+<h2>計算式</h2>
+<ul>
+<li>所定内月収 ＝ 時給 × 1日の労働時間 × 月の労働日数</li>
+<li>残業手当 ＝ 時給 ×（1 ＋ 割増率）× 残業時間</li>
+<li>深夜手当 ＝ 時給 × 深夜割増率 × 深夜時間（割増分のみ）</li>
+<li>月収 ＝ 所定内月収 ＋ 残業手当 ＋ 深夜手当 ／ 年収 ＝ 月収 × 12</li>
+</ul>
+
+<h2>深夜の残業はどう数えるか</h2>
+<p>深夜（22時〜5時）の残業は、残業の割増25%に深夜の割増25%が重なり、合計で時給の1.5倍になります。このツールでは「深夜時間」欄に残業と重なる深夜時間も含めて入力してください。残業手当（1.25倍）と深夜手当（0.25倍分）が合算され、1.5倍になります。深夜時間のうち所定内労働の分は、深夜手当（0.25倍分）のみが加算されます。</p>
+
+<h2>使うときの注意点</h2>
+<ul>
+<li>ここでの月収・年収は税金や社会保険料を引く前の「総支給額（額面）」です。手取りはここから引かれます。</li>
+<li>割増率は法定の最低ライン（25%）を初期値にしています。会社によっては60時間超の残業で割増率が50%になるなど、条件が異なります。実際の賃金規程をご確認ください。</li>
+<li>月60時間超の時間外労働や休日労働の割増は、このツールでは扱いません。</li>
+</ul>
+
+<p>関連する計算：<a href="./genka-ritsu.html">原価率・粗利・売価逆算ツール</a> ／ <a href="./shohizei.html">消費税・税込税抜かんたん計算</a> ／ <a href="./fukuri.html">複利・積立シミュレーション</a></p>
+
+<footer>このツールは一般的な計算式に基づく目安の提示です。賃金の判断は就業規則・賃金規程または専門家にご確認ください。</footer>
+
+<script>
+let mode = 'hourly';
+const btns = Array.from(document.querySelectorAll('#modes button'));
+function setMode(m){
+  mode = m;
+  btns.forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.getElementById('hourly-fields').style.display = (m === 'hourly') ? '' : 'none';
+  document.getElementById('monthly-fields').style.display = (m === 'monthly') ? '' : 'none';
+}
+btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+const fmt = n => Math.round(n).toLocaleString('ja-JP');
+function calc(){
+  const el = document.getElementById('result');
+  if (mode === 'hourly'){
+    const wage = parseFloat(document.getElementById('wage').value);
+    const hours = parseFloat(document.getElementById('hours').value);
+    const days = parseFloat(document.getElementById('days').value);
+    const ot = parseFloat(document.getElementById('ot').value) || 0;
+    const otrate = parseFloat(document.getElementById('otrate').value) || 0;
+    const night = parseFloat(document.getElementById('night').value) || 0;
+    const nightrate = parseFloat(document.getElementById('nightrate').value) || 0;
+    if (!(wage >= 0 && hours > 0 && days > 0)){ el.innerHTML = '<p>時給、1日の労働時間、月の労働日数を正しく入力してください。</p>'; return; }
+    const base = wage * hours * days;
+    const otPay = wage * (1 + otrate / 100) * ot;
+    const nightPay = wage * (nightrate / 100) * night;
+    const monthly = base + otPay + nightPay;
+    el.innerHTML =
+      '<p>月収 <span class="big">' + fmt(monthly) + '円</span> ／ 年収 <span class="big">' + fmt(monthly * 12) + '円</span></p>' +
+      '<p>内訳：所定内 ' + fmt(base) + '円 ／ 残業手当 ' + fmt(otPay) + '円 ／ 深夜手当 ' + fmt(nightPay) + '円</p>' +
+      '<p class="note">※ 額面（総支給額）です。手取りはここから税金・社会保険料が引かれます。</p>';
+  } else {
+    const monthly = parseFloat(document.getElementById('monthly').value);
+    const hours = parseFloat(document.getElementById('hours2').value);
+    const days = parseFloat(document.getElementById('days2').value);
+    if (!(monthly >= 0 && hours > 0 && days > 0)){ el.innerHTML = '<p>月収、1日の労働時間、月の労働日数を正しく入力してください。</p>'; return; }
+    const wage = monthly / (hours * days);
+    el.innerHTML =
+      '<p>時給換算 <span class="big">' + fmt(wage) + '円</span></p>' +
+      '<p class="note">※ 手当込みの月収を所定労働時間で割った単純換算です。残業・深夜の割増分が含まれている場合、所定内の時給そのものより高く出ます。</p>';
+  }
+}
+</script>
+</body>
+</html>
